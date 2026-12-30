@@ -142,7 +142,12 @@ namespace App\Event\Media {
 namespace App {
     interface CallableEventDispatcherInterface
     {
-        public function addServiceListener(string $eventName, string $service, int $priority = 0): void;
+        public function addCallableListener(
+            string $eventName,
+            string $className,
+            ?string $method = '__invoke',
+            int $priority = 0
+        ): void;
     }
 }
 
@@ -257,14 +262,19 @@ namespace {
 
     final class TestDispatcher implements CallableEventDispatcherInterface
     {
-        /** @var list<array{event: string, service: string, priority: int}> */
+        /** @var list<array{event: string, service: string, method: ?string, priority: int}> */
         public array $listeners = [];
 
-        public function addServiceListener(string $eventName, string $service, int $priority = 0): void
-        {
+        public function addCallableListener(
+            string $eventName,
+            string $className,
+            ?string $method = '__invoke',
+            int $priority = 0
+        ): void {
             $this->listeners[] = [
                 'event' => $eventName,
-                'service' => $service,
+                'service' => $className,
+                'method' => $method,
                 'priority' => $priority,
             ];
         }
@@ -369,9 +379,11 @@ namespace {
         $assertSame(2, count($dispatcher->listeners), 'Two listeners registered');
         $assertSame(GetAlbumArt::class, $dispatcher->listeners[0]['event'], 'First listener event');
         $assertSame(ItunesAlbumArtHandler::class, $dispatcher->listeners[0]['service'], 'First listener is iTunes');
+        $assertSame('__invoke', $dispatcher->listeners[0]['method'], 'First listener method is __invoke');
         $assertSame(20, $dispatcher->listeners[0]['priority'], 'iTunes priority is 20');
         $assertSame(GetAlbumArt::class, $dispatcher->listeners[1]['event'], 'Second listener event');
         $assertSame(DeezerAlbumArtHandler::class, $dispatcher->listeners[1]['service'], 'Second listener is Deezer');
+        $assertSame('__invoke', $dispatcher->listeners[1]['method'], 'Second listener method is __invoke');
         $assertSame(15, $dispatcher->listeners[1]['priority'], 'Deezer priority is 15');
     });
 

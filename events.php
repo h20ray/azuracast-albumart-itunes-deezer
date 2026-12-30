@@ -9,6 +9,14 @@ use Plugin\AlbumartItunesDeezer\ItunesAlbumArtHandler;
 
 // AzuraCast built-in priorities: LastFmAlbumArtHandler (10), MusicBrainzAlbumArtHandler (-10).
 return static function (CallableEventDispatcherInterface $dispatcher): void {
-    $dispatcher->addServiceListener(GetAlbumArt::class, ItunesAlbumArtHandler::class, 20);
-    $dispatcher->addServiceListener(GetAlbumArt::class, DeezerAlbumArtHandler::class, 15);
+    $dispatcher->addCallableListener(
+        GetAlbumArt::class,
+        ItunesAlbumArtHandler::class,
+        priority: 20
+    );
+    $dispatcher->addCallableListener(
+        GetAlbumArt::class,
+        DeezerAlbumArtHandler::class,
+        priority: 15
+    );
 };

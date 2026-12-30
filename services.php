@@ -24,44 +24,59 @@ spl_autoload_register(static function (string $class): void {
     }
 });
 
-return [
-    Config::class => static fn (): Config => Config::fromEnv(),
-
-    TrackMatcher::class => static fn (ContainerInterface $di): TrackMatcher => new TrackMatcher(
-        $di->get(Config::class)
-    ),
-
-    ItunesAlbumArtHandler::class => static function (ContainerInterface $di): ItunesAlbumArtHandler {
-        $handler = new ItunesAlbumArtHandler(
-            $di->get(Client::class),
-            $di->get(Config::class),
-            $di->get(TrackMatcher::class)
-        );
-
-        if ($di->has(LoggerInterface::class)) {
-            $logger = $di->get(LoggerInterface::class);
-            if ($logger instanceof LoggerInterface) {
-                $handler->setLogger($logger);
-            }
+    $attachLogger = static function (object $handler, ContainerInterface $di): void {
+        if (!method_exists($handler, 'setLogger')) {
+            return;
         }
 
-        return $handler;
-    },
+        $loggerClass = 'Monolog\\Logger';
+        $logger = null;
 
-    DeezerAlbumArtHandler::class => static function (ContainerInterface $di): DeezerAlbumArtHandler {
-        $handler = new DeezerAlbumArtHandler(
-            $di->get(Client::class),
-            $di->get(Config::class),
-            $di->get(TrackMatcher::class)
-        );
-
-        if ($di->has(LoggerInterface::class)) {
+        if (class_exists($loggerClass) && $di->has($loggerClass)) {
+            $logger = $di->get($loggerClass);
+        } elseif ($di->has(LoggerInterface::class)) {
             $logger = $di->get(LoggerInterface::class);
-            if ($logger instanceof LoggerInterface) {
-                $handler->setLogger($logger);
-            }
         }
 
-        return $handler;
-    },
-];
+        if ($logger === null) {
+            return;
+        }
+
+        if (class_exists($loggerClass) && !$logger instanceof $loggerClass) {
+            return;
+        }
+
+        if ($logger instanceof LoggerInterface) {
+            $handler->setLogger($logger);
+        }
+    };
+
+    return [
+        Config::class => static fn (): Config => Config::fromEnv(),
+
+        TrackMatcher::class => static fn (ContainerInterface $di): TrackMatcher => new TrackMatcher(
+            $di->get(Config::class)
+        ),
+
+        ItunesAlbumArtHandler::class => static function (ContainerInterface $di) use ($attachLogger): ItunesAlbumArtHandler {
+            $handler = new ItunesAlbumArtHandler(
+                $di->get(Client::class),
+                $di->get(Config::class),
+                $di->get(TrackMatcher::class)
+            );
+            $attachLogger($handler, $di);
+
+            return $handler;
+        },
+
+        DeezerAlbumArtHandler::class => static function (ContainerInterface $di) use ($attachLogger): DeezerAlbumArtHandler {
+            $handler = new DeezerAlbumArtHandler(
+                $di->get(Client::class),
+                $di->get(Config::class),
+                $di->get(TrackMatcher::class)
+            );
+            $attachLogger($handler, $di);
+
+            return $handler;
+        },
+    ];
