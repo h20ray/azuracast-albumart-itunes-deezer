@@ -1,0 +1,31 @@
+{
+    "name": "h20ray/azuracast-albumart-itunes-deezer",
+    "description": "Zero-dependency AzuraCast 0.24.x plugin that auto-fetches HD album art from iTunes Search API (primary) and Deezer API (fallback) for external/live streams.",
+    "type": "library",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Andoru Ray",
+            "homepage": "https://github.com/h20ray"
+        }
+    ],
+    "keywords": [
+        "azuracast",
+        "plugin",
+        "album-art",
+        "itunes",
+        "deezer",
+        "radio"
+    ],
+    "require": {
+        "php": ">=8.3"
+    },
+    "autoload": {
+        "psr-4": {
+            "Plugin\\AlbumartItunesDeezer\\": "src/"
+        }
+    },
+    "scripts": {
+        "test": "php tests/run_tests.php"
+    }
+}

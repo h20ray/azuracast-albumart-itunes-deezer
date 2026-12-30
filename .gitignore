@@ -1,0 +1,24 @@
+# Composer dependencies
+vendor/
+
+# Test & coverage artifacts
+.phpunit.result.cache
+.phpunit.cache/
+coverage/
+
+# Environment & local config
+.env
+.env.local
+.env.*.local
+
+# IDE & editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini
